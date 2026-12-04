@@ -17,7 +17,7 @@ const publications = [
 ];
 ---
 <BaseLayout title="Research" description="Selected publications by Odunayo Ogundepo.">
-  <header class="page-header"><p class="eyebrow">Selected work</p><h1>Research</h1><p>Multilingual language models, information retrieval, evaluation, and low-resource languages. <a href="https://scholar.google.com/citations?user=TsOTfN4AAAAJ&amp;hl=en">Full list on Google Scholar</a>.</p></header>
+  <header class="page-header"><p class="eyebrow">Selected work</p><h1>Research</h1><p>Multilingual language models, information retrieval, evaluation, and low-resource languages.</p></header>
   <ul class="publication-list">
     {publications.map(([title, year, href]) => (
       <li><span class="publication-year">{year}</span><a href={href}>{title}</a></li>
