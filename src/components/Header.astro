@@ -36,13 +36,11 @@ const links = [
 </div>
 <script>
   const root = document.documentElement;
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "dark" || savedTheme === "light") root.dataset.theme = savedTheme;
 
   document.querySelector(".theme-toggle")?.addEventListener("click", () => {
     const next = root.dataset.theme === "dark" ? "light" : "dark";
     root.dataset.theme = next;
-    localStorage.setItem("theme", next);
+    try { localStorage.setItem("theme", next); } catch {}
   });
 
   const panel = document.querySelector<HTMLElement>("#mobile-menu");

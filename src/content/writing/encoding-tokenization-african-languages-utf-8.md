@@ -2,185 +2,166 @@
 title: "Encoding, Tokenization, and African Languages: Why UTF-8 Matters"
 description: "How Unicode encoding, normalization, and byte-level tokenization interact across Swahili, Yorùbá, and Amharic text."
 publishedAt: 2025-09-29
-updatedAt: 2026-07-25
 draft: false
 topics: ["African NLP", "Tokenization"]
 featured: true
-readingMinutes: 12
+readingMinutes: 8
 ---
 
-Working on multilingual NLP for African languages has made me increasingly curious about text encoding. I became especially interested in how byte-oriented tokenizers handle the range of writing systems used across the continent.
+<p>Working on multilingual NLP for African languages has made me increasingly curious about different encoding systems, particularly how byte encoding handles the incredible diversity in writing systems across the continent. This is the first in a series of articles From <a href="https://github.com/The-African-Research-Collective">TAResCo</a> about encoding and tokenization.</p>
 
-That question started after I read [UTF-8 is a Brilliant Design](https://iamvishnu.com/posts/utf8-is-brilliant-design/). The article explains the mechanics of UTF-8 beautifully. I wanted to take the next step: what does that design mean for African-language text, and where does encoding stop and tokenization begin?
+<p>Recently, I came across an excellent article titled <a href="https://iamvishnu.com/posts/utf8-is-brilliant-design#:~:text=The%20first%20time%20I%20learned,be%20backward%20compatible%20with%20ASCII.">“UTF-8 is a Brilliant Design,”</a> which explained why UTF-8 is such an elegant encoding scheme. This got me wondering how that same brilliance translates to African languages — especially since modern tokenizers like Byte Pair Encoding (BPE) operate on raw byte sequences.</p>
 
-This article uses three short examples—Swahili, Yorùbá, and Amharic—to work through that boundary.
+<p>African languages present a fascinating challenge for encoding systems, because the writing systems range from plain Latin scripts like Swahili to tone-heavy Latin scripts with extensive diacritics like Yorùbá, all the way to entirely non-Latin scripts like Amharic.</p>
 
-> This is a revised edition of an article first published by [The African Research Collective](https://medium.com/the-african-research-collective/encoding-tokenization-and-african-languages-why-utf-8-matters-6dd3318d0240) on September 29, 2025.
+<h2>Why ASCII Isn’t Enough</h2>
 
-## ASCII stops at 128 code points
+<p>Before diving into UTF-8’s advantages, it’s worth understanding why we need complex encoding systems at all. At its core, computers only understand numbers. When we want to represent text, we need a mapping system that converts characters into numbers that computers can process and store.</p>
 
-ASCII uses seven bits to represent 128 values. That covers the basic Latin letters used in English, digits, punctuation, and control characters. It cannot represent most of Unicode.
+<p><a href="https://en.wikipedia.org/wiki/ASCII#:~:text=ASCII%20(%2F%CB%88%C3%A6sk,total%20of%20128%20code%20points.">ASCII (American Standard Code for Information Interchange)</a> was the early solution to this problem. It uses exactly 7 bits to represent 128 different characters, covering basic English letters, numbers, and common symbols. While ASCII works perfectly for English text, it faces a fundamental limitation: it can only represent 128 characters total. This constraint becomes immediately apparent when working with languages that use accented characters, tone marks, or entirely different writing systems.</p>
 
-The limitation is immediate with a Yorùbá greeting:
+<blockquote>Consider what happens when you try to encode the Yorùbá greeting “Ẹ káàárọ̀” using ASCII. The system simply cannot represent characters like “Ẹ” (E with dot below) or “ọ̀” (o with dot below and grave accent) because these characters don’t exist in ASCII’s limited 128-character list. This limitation led to the development of more sophisticated encoding systems that could handle the world’s linguistic diversity.</blockquote>
 
-```python
-text = "Ẹ káàárọ̀"
-text.encode("ascii")
-```
+<h2>The Spectrum of African Writing Systems</h2>
 
-Python raises `UnicodeEncodeError` because characters such as `Ẹ`, `á`, and `ọ` are outside ASCII.
+<p>To further understand why encoding matters so much when working on multilingual NLP for African languages, we need to appreciate the remarkable diversity of writing systems across the continent.</p>
 
-The issue is not that the text is unusual. Yorùbá uses diacritics to represent distinctions that matter to the language. Dropping those marks to fit an older encoding changes the text.
+<p>I’ll broadly group them into three categories, each presenting different encoding challenges:</p>
 
-## Three examples from different writing systems
+<p><strong>1. Latin-based scripts without diacritics</strong> represent the simplest case. Languages like Swahili use familiar Latin letters that map directly to ASCII characters. When you write <em>“Habari za asubuhi” (Good morning)</em>, every character falls within ASCII’s boundaries, making encoding straightforward and efficient.</p>
 
-African languages do not fit into one script or one encoding profile. These three strings are useful examples, not an exhaustive classification:
+<p><strong>2. Diacritic-heavy Latin scripts</strong> present a more complex challenge. Languages like Yorùbá rely heavily on tone marks and other diacritics to convey meaning. The same greeting in Yorùbá — <em>“Ẹ káàárọ̀” </em>— contains multiple characters that extend beyond ASCII’s capabilities. Each diacritic mark is important for making accurate representation crucial for preserving meaning.</p>
 
-1. **Swahili:** `Habari za asubuhi` uses only ASCII code points in this particular sentence.
-2. **Yorùbá:** `Ẹ káàárọ̀` uses Latin letters, precomposed diacritics, and a combining grave accent.
-3. **Amharic:** `እንደምን አደሩ` uses the Ethiopic script.
+<p><strong>3. Non-Latin scripts</strong> represent the most encoding-intensive category. Languages like Amharic use the Ge’ez script, which bears no resemblance to Latin characters. When you write <em>“እንደምን አደሩ” (Good morning)</em>, you’re working with an entirely different character set that requires a different encoding strategy.</p>
 
-Unicode assigns code points to all of them. UTF-8, UTF-16, and UTF-32 are different ways of encoding those code points as code units:
+<h2>How utf-8 works?</h2>
 
-| Encoding | Code-unit width | Code units per Unicode scalar value |
-| --- | --- | --- |
-| UTF-8 | 8 bits | 1–4 |
-| UTF-16 | 16 bits | 1 or 2 |
-| UTF-32 | 32 bits | 1 |
+<p>Text encodings like <strong>UTF-16</strong> and <strong>UTF-32</strong> take a fixed-width approach to encoding. <strong>UTF-32</strong> assigns exactly 4 bytes! to every character. This makes indexing simple and direct (every character is the same size), but it’s wasteful — most texts don’t need that much space per character. <strong>UTF-16</strong> strikes a middle ground by using 2 bytes for the most common characters (including all of the Basic Multilingual Plane), but expanding to 4 bytes for rarer ones through surrogate pairs e.g <strong><em>ọ</em> &amp; ̀ in <em>“Ẹ káàárọ̀”</em></strong>. It’s more compact than UTF-32 but still less efficient for texts dominated by ASCII.</p>
 
-UTF-8 and UTF-16 are both variable-width encodings. UTF-32 is fixed-width at the code-unit level.
+<p>UTF-8 in contrast solves the encoding problem through a variable-width approach that scales storage requirements based on character complexity. Rather than treating all characters equally (as UTF-16 or UTF-32 do), UTF-8 uses a clever system.</p>
 
-UTF-8 preserves ASCII byte-for-byte: code points from U+0000 through U+007F use one byte with the same value as ASCII. Other code points use two, three, or four bytes according to their numeric range. This is about the code point value, not how visually or linguistically “complex” a character is.
+<p>Single bytes handle ASCII characters, maintaining perfect backward compatibility with existing ASCII text. Two bytes accommodate Latin letters with diacritics and many other extended characters. Three bytes cover scripts like Amharic, along with most other world writing systems. Four bytes are reserved for rare symbols, emojis, and specialized characters. UTF-8 doesn’t waste bytes on simple text, but it also doesn’t fail when encountering complex scripts.</p>
 
-## Compare the byte lengths
+<h3><strong>Encoding in Practice</strong></h3>
 
-For a clean comparison, I use the explicit little-endian forms of UTF-16 and UTF-32 below. Python's `utf-16` and `utf-32` encoders include a byte-order mark, while `utf-16-le` and `utf-32-le` do not.
+<ul><li>Swahili (Latin only) : Since Swahili uses only basic Latin characters, UTF-8 encoding proves maximally efficient. The phrase “Habari za asubuhi” requires exactly 17 bytes in UTF-8 — identical to ASCII encoding. Every character maps to a single byte, demonstrating perfect efficiency. UTF-16 would require 36 bytes for the same phrase (including a 2-byte Byte Order Mark that indicates byte ordering), while UTF-32 would demand 72 bytes. For languages like Swahili, UTF-8 provides storage savings over these alternatives.</li></ul>
+
+
 
 ```python
-examples = {
-    "Swahili": "Habari za asubuhi",
-    "Yorùbá": "Ẹ káàárọ̀",
-    "Amharic": "እንደምን አደሩ",
-}
+phrase = "Habari za asubuhi"
 
-for language, text in examples.items():
-    print(
-        language,
-        len(text),
-        len(text.encode("utf-8")),
-        len(text.encode("utf-16-le")),
-        len(text.encode("utf-32-le")),
-    )
+print(len(phrase.encode("ascii")))
+# 17 bytes (1 byte per character)
+print(len(phrase.encode("utf-8")))
+# 17 bytes (1 byte per character) similar to ascii
+print(len(phrase.encode("utf-16")))
+# 36 bytes: (17 characters × 2 bytes) + 2 (BOM);
+# python adds a Byte Order Mark (BOM) that lets programs know the byte ordering.
+print(len(phrase.encode("utf-16-le")))
+# 34 bytes (2 byte per character)
+print(len(phrase.encode("utf-32")))
+# 72 bytes (4 byte per character) + 4 (BOM)
 ```
 
-The result is:
+<ul><li>Yorùbá (Latin + diacritics) : The phrase “Ẹ káàárọ̀” contains a mix of basic Latin characters and complex diacritical marks. UTF-8 handles this diversity gracefully, using variable byte lengths. UTF-16, by contrast, uses exactly 2 bytes for every character regardless of complexity, resulting in 20 bytes total <strong><em>(see code snippet below) </em></strong>. While this represents a smaller overhead than with Swahili, UTF-16 still penalizes the simple Latin characters by doubling their storage requirements.</li></ul>
 
-| Example | Python code points | UTF-8 bytes | UTF-16LE bytes | UTF-32LE bytes |
-| --- | ---: | ---: | ---: | ---: |
-| `Habari za asubuhi` | 17 | 17 | 34 | 68 |
-| `Ẹ káàárọ̀` | 9 | 17 | 18 | 36 |
-| `እንደምን አደሩ` | 9 | 25 | 18 | 36 |
 
-UTF-8 is the smallest representation for the ASCII-only Swahili example. UTF-16LE is smaller for the Amharic example because the Ethiopic code points in this string fit in one 16-bit code unit each. The Yorùbá example sits between them.
-
-There is no contradiction here. Every Unicode encoding form can represent every string in the table. Their byte lengths differ because they use different code-unit widths and mapping rules.
-
-## Yorùbá exposes a second problem: normalization
-
-What looks like one written character is not always one Unicode code point. The final `ọ̀` in `Ẹ káàárọ̀` is represented here by:
-
-```text
-U+1ECD  LATIN SMALL LETTER O WITH DOT BELOW
-U+0300  COMBINING GRAVE ACCENT
-```
-
-Unicode normalization can produce canonically equivalent strings with different code-point and byte sequences. In Python:
 
 ```python
-import unicodedata
+phrase = "Ẹ káàárọ̀"
 
-text = "Ẹ káàárọ̀"
-nfc = unicodedata.normalize("NFC", text)
-nfd = unicodedata.normalize("NFD", text)
-
-print(len(nfc), len(nfc.encode("utf-8")))  # 9 code points, 17 bytes
-print(len(nfd), len(nfd.encode("utf-8")))  # 14 code points, 20 bytes
-print(nfc == nfd)                          # False
+print(len(phrase.encode("ascii")))
+# UnicodeEncodeError: 'ascii' codec can't encode character '\u1eb8' in position 0: ordinal not in range(128)
+print(len(phrase.encode("utf-8")))
+# 17 bytes (a normalized string with 8 characters will have 8 bytes)
+# character Ẹ: Num bytes: 3
+# character  : Num bytes: 1
+# character k: Num bytes: 1
+# character á: Num bytes: 2
+# character à: Num bytes: 2
+# character á: Num bytes: 2
+# character r: Num bytes: 1
+# character ọ: Num bytes: 3
+# character ̀: Num bytes: 2
+print(len(phrase.encode("utf-16-le")))
+# 20 bytes (see how every character has the same number of bytes)
+# character Ẹ: Num bytes: 2
+# character  : Num bytes: 2
+# character k: Num bytes: 2
+# character á: Num bytes: 2
+# character à: Num bytes: 2
+# character á: Num bytes: 2
+# character r: Num bytes: 2
+# character ọ: Num bytes: 2
+# character ̀: Num bytes: 2
+print(len(phrase.encode("utf-32")))
+# 40 bytes
 ```
 
-NFC and NFD are canonically equivalent, but Python string equality compares their code-point sequences directly. A tokenizer may also segment them differently unless its normalization stage makes them consistent first.
+<ul><li>Amharic (Ge’ez script — non latin) : The greeting “እንደምን አደሩ” consists of 9 characters from the Ge’ez script. UTF-8 encodes this phrase using 25 bytes, with each Amharic character typically requiring 3 bytes. Interestingly, UTF-16 actually proves slightly more efficient for this particular script, requiring only 18 bytes since Ge’ez characters fit comfortably within UTF-16’s 2-byte encoding space</li></ul>
 
-For African-language NLP, this is often more consequential than comparing UTF-8 with UTF-16. Two visually identical inputs can arrive with different underlying sequences because of keyboards, data sources, or preprocessing pipelines.
 
-## Encoding is not tokenization
 
-The original version of this article treated BPE as if it always began with raw bytes. That is true for **byte-level BPE**, but not for every BPE implementation.
+```python
+phrase = "እንደምን አደሩ" (9 characters)
 
-A conventional BPE tokenizer can begin with characters or other symbols produced after normalization and pre-tokenization. A byte-level BPE tokenizer instead maps the UTF-8 bytes to a 256-symbol alphabet before learning merges. Hugging Face's `ByteLevel` pre-tokenizer follows this design.
-
-Other tokenizer families make different choices:
-
-- OpenAI's `tiktoken` uses byte sequences internally. A token boundary does not have to align with a UTF-8 character boundary.
-- SentencePiece treats input as sequences of Unicode characters, applies normalization by default, and supports BPE and unigram models. It can optionally decompose unknown pieces into UTF-8 bytes with byte fallback.
-
-The distinction matters because “the tokenizer uses UTF-8” does not fully describe its behavior. We also need to know:
-
-- what normalization is applied;
-- what the initial symbols are—bytes, characters, or pre-tokenized units;
-- which merge or segmentation algorithm is used; and
-- what languages and scripts were represented in the tokenizer's training corpus.
-
-## Compression still matters
-
-Byte-level tokenization guarantees coverage: any UTF-8 string can be represented without an unknown character. It does not guarantee that every language will be represented with the same number of tokens.
-
-If a language or orthographic pattern appears frequently in the tokenizer's training data, the learned vocabulary has more opportunities to merge its common byte or character sequences. Underrepresented patterns may remain split into shorter pieces. The result is often measured as:
-
-- **fertility:** the number of tokens per word; or
-- **compression:** the number of bytes or characters represented per token.
-
-These measures affect how much text fits in a context window and, for token-priced systems, how much equivalent text costs to process. They do not by themselves prove why a model performs better or worse in a language; training data, model capacity, morphology, and evaluation quality are confounding factors.
-
-This is the point at which the African-language question becomes empirical. UTF-8 tells us that the text is representable. It does not tell us whether a particular tokenizer represents that text efficiently. That must be measured with the actual tokenizer and a representative corpus.
-
-## Inspect a string before blaming the tokenizer
-
-The repository includes a dependency-free inspection utility:
-
-```bash
-python scripts/inspect_text_encoding.py
-python scripts/inspect_text_encoding.py "Ẹ káàárọ̀"
-python scripts/inspect_text_encoding.py --json "እንደምን አደሩ"
+print(len(phrase.encode("ascii")))
+# UnicodeEncodeError: 'ascii' codec can't encode characters in position 0-4: ordinal not in range(128)
+print(len(phrase.encode("utf-8")))
+# 25 bytes
+print(len(phrase.encode("utf-16")))
+# 20 bytes
+print(len(phrase.encode("utf-16-le")))
+# 18 bytes
+print(len(phrase.encode("utf-32")))
+# 40 bytes
 ```
 
-It reports:
+<p>However, the key insight emerges when we consider multilingual applications. UTF-16 might handle Amharic efficiently, but it penalizes Latin-based African languages like Swahili and Yorùbá by doubling or tripling their storage requirements. UTF-32 proves universally wasteful, quadrupling storage needs for Latin scripts while providing only moderate expansion for Amharic. This why All major tokenizer implementations have standardized on UTF-8 with byte-level processing. <strong>HuggingFace Tokenizers</strong>, <a href="https://github.com/openai/tiktoken/issues/388"><strong>OpenAI tiktoken</strong></a>, and <a href="https://github.com/google/sentencepiece/blob/bef4edd30d487766942e29848d20ee4200d0a328/doc/options.md?plain=1#L34"><strong>Google SentencePiece</strong></a> exclusively use UTF-8 encoding with no UTF-16 support in their core algorithms.</p>
 
-- code-point count and Unicode names;
-- UTF-8, UTF-16LE, and UTF-32LE byte lengths; and
-- NFC and NFD representations.
+<h2>Encoding Meets Tokenization</h2>
 
-This does not replace a tokenizer benchmark. It answers the lower-level question first: what sequence did the tokenizer actually receive?
+<p>To understand why encoding choices matter in Language model training, we need to examine how tokenizers process text. Most large language models rely on Byte Pair Encoding (BPE), a tokenization algorithm that builds vocabularies by analyzing patterns in byte sequences.</p>
 
-## What I take from this
+<p>BPE starts by treating each individual byte as a separate token. It then iteratively identifies the most frequent pairs of adjacent tokens and merges them into single tokens. This process continues until the algorithm builds a vocabulary of predetermined size, typically containing thousands of tokens that represent common character sequences, syllables, or even entire words.</p>
 
-UTF-8 is a strong default because it represents all of Unicode, preserves ASCII byte-for-byte, and works naturally with byte-oriented software. But UTF-8 alone does not make a tokenizer multilingual or fair.
+<p>The crucial insight is that BPE operates on raw byte sequences, not on abstract characters. This means the underlying encoding directly influences how the algorithm perceives and processes text. Different encodings can make the same text appear completely different to the tokenization algorithm.</p>
 
-For African-language systems, I would check three things separately:
+<h2>Encoding’s Impact on Tokenization Quality</h2>
 
-1. **Encoding:** can the text move through the system without loss?
-2. **Normalization:** do canonically equivalent inputs become consistent?
-3. **Tokenization:** how efficiently does the target tokenizer represent real text from the language?
+<p>The connection between encoding and tokenization becomes particularly important for African languages. The choice between UTF-8 and other encoding techniques creates effects that extend far beyond simple storage efficiency, particularly for low-resource African languages competing for space in multilingual tokenizers. To understand why this matters, we need to examine how encoding choices cascade through the entire tokenization pipeline and ultimately determine which languages are effectively tokenized.</p>
 
-Conflating those layers makes tokenizer problems harder to diagnose. Separating them gives us measurements we can act on.
+<p>When we discuss “<strong>compression</strong>” in tokenizers, we’re measuring how efficiently our learned vocabulary can represent meaningful text. Think of vocabulary as a linguistic economy where each tokenizer has a fixed budget of vocabulary slots that must be allocated across all languages in the training corpus. Even though different languages may share the same scripts (like Latin letters), each tokenizer still needs to decide how to best use its limited vocabulary space.</p>
 
-## References
+<p>Compression refers to how much text we can pack into each token — essentially, how many characters or bytes each token represents on average. For example, if we used simple character-level tokenization, our compression rate would be very low (around 1) because each token would represent just one character. This is inefficient because we’re not taking advantage of common patterns and word structures. Instead, we want a tokenizer with a high compression ratio that can capture longer, meaningful sequences in single tokens, allowing us to represent the same text with fewer total tokens across all languages in our system.</p>
 
-- [The Unicode Standard: encoding forms](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-2/)
-- [Unicode FAQ: UTF-8, UTF-16, UTF-32, and byte-order marks](https://www.unicode.org/faq/utf_bom.html)
-- [Unicode Standard Annex #15: Normalization Forms](https://www.unicode.org/reports/tr15/)
-- [Hugging Face: ByteLevel pre-tokenizer](https://huggingface.co/docs/tokenizers/main/api/pre-tokenizers#tokenizers.pre_tokenizers.ByteLevel)
-- [Hugging Face course: BPE and byte-level BPE](https://huggingface.co/docs/course/chapter6/5)
-- [`tiktoken` repository and byte-level decoding API](https://github.com/openai/tiktoken)
-- [SentencePiece technical overview](https://github.com/google/sentencepiece)
-- [Language Model Tokenizers Introduce Unfairness Between Languages](https://arxiv.org/abs/2305.15425)
-- [The Token Tax: Systematic Bias in Multilingual Tokenization](https://arxiv.org/abs/2509.05486)
+
+
+```python
+def get_tokenizer_compression(string: str, token_indices: List[str]) -> float:
+    num_bytes = len(bytes(string, encoding="utf-8"))
+    num_tokens = len(indices)
+    return num_bytes/num_tokens
+
+get_tokenizer_compression("eastern", ["eastern"])
+# compression ratio: 7.0 (This is ideal)
+get_tokenizer_compression("eastern", ["e", "a", "s", "t", "e", "r", "n"])
+# compression ratio: 1.0 (This is too aggresive tokenization)
+```
+
+<p>UTF-16/32 would cause what we might call <strong><em>vocabulary dilution</em></strong>. vocabulary dilution refers to a case where the vocabulary budget includes too many irrelevant base tokens leaving less room for much meaningful tokens.</p>
+
+<p>Remember that BPE tokenization starts with individual bytes as base tokens. UTF-8 begins with a manageable list of <strong>256</strong> possible byte values, allowing the algorithm to quickly identify and merge frequent patterns that align with linguistic boundaries. UTF-16, however, would potentially require handling <strong>65,536</strong> different initial code units, forcing the tokenizer to waste thousands of precious vocabulary slots on rarely-used UTF-16 values instead of learning meaningful patterns.</p>
+
+<p>Consider how this would play out for Yorùbá text with its tone-heavy diacritics. Under UTF-8 encoding, BPE can learn to merge byte sequences representing common tonal patterns like “á” or “ọ̀” with surrounding letters, creating efficient tokens for frequent syllables. Under UTF-16, these same diacritical marks would occupy different code unit positions, and the expanded vocabulary requirements might prevent the algorithm from discovering these linguistically meaningful merges. The result could be Yorùbá text requiring three to four times as many tokens to represent the same semantic content.</p>
+
+<h2>Conclusion</h2>
+
+<p>Character encoding might seem like a low-level technical detail, but it fundamentally shapes how inclusion works for languages in NLP. For African languages, with their remarkable diversity of scripts and tonal systems, UTF-8’s variable-width design provides crucial flexibility without sacrificing efficiency.</p>
+
+<h2>References</h2>
+
+<ul><li><a href="https://iamvishnu.com/posts/utf8-is-brilliant-design">https://iamvishnu.com/posts/utf8-is-brilliant-design</a></li><li><a href="https://www.babaonigba.com/the-beauty-of-diacritics-in-yoruba-and-the-implications-of-omitting-them/">https://www.babaonigba.com/the-beauty-of-diacritics-in-yoruba-and-the-implications-of-omitting-them/</a></li><li>https://huggingface.co/learn/llm-course/en/chapter6/5</li></ul>
+
+[Originally published by The African Research Collective.](https://blog.taresco.org/encoding-tokenization-and-african-languages-why-utf-8-matters-6dd3318d0240)
