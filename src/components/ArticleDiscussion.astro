@@ -1,0 +1,44 @@
+---
+import { ENGAGEMENT } from "../config";
+const { slug } = Astro.props;
+const url = import.meta.env.PUBLIC_SUPABASE_URL || ENGAGEMENT.url;
+const key = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || ENGAGEMENT.publishableKey;
+---
+{url && key && (
+  <section class="article-discussion" data-discussion data-slug={slug} data-url={url} data-key={key} aria-labelledby="discussion-heading">
+    <h2 id="discussion-heading">Comments & likes</h2>
+    <button type="button" data-like aria-pressed="false" disabled>♡ Like <span data-count>—</span></button>
+    <p data-status role="status">Loading comments and likes…</p>
+    <ol data-comments aria-label="Comments"></ol>
+    <form data-comment-form>
+      <label for="comment-name">Name</label>
+      <input id="comment-name" name="name" required maxlength="80" autocomplete="nickname" />
+      <label for="comment-body">Comment</label>
+      <textarea id="comment-body" name="body" required maxlength="3000" rows="5"></textarea>
+      <p class="comment-note">No account needed. Comments appear after review. Your browser remembers your like.</p>
+      <button type="submit" disabled>Post comment</button>
+    </form>
+    <noscript>Enable JavaScript to read comments and leave a like.</noscript>
+  </section>
+)}
+<script>
+  import { initializeDiscussion } from "../scripts/discussion";
+  const section = document.querySelector<HTMLElement>("[data-discussion]");
+  if (section) initializeDiscussion(section);
+</script>
+<style>
+  .article-discussion { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+  h2 { margin: 0 0 1rem; }
+  form { display: grid; gap: .65rem; margin-top: 2rem; }
+  label, button, .comment-note, [data-status] { font-family: var(--sans); font-size: .95rem; }
+  input, textarea { width: 100%; padding: .75rem; font: inherit; color: var(--ink); background: var(--paper-raised); border: 1px solid var(--line); border-radius: .35rem; }
+  textarea { resize: vertical; }
+  button { width: fit-content; padding: .6rem 1rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--paper-raised); cursor: pointer; }
+  button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+  button:disabled { opacity: .6; cursor: wait; }
+  .comment-note, [data-status] { color: var(--muted); }
+  [data-comments] { padding-left: 0; list-style: none; }
+  [data-comments] :global(li) { border-bottom: 1px solid var(--line); padding: 1rem 0; }
+  [data-comments] :global(p) { white-space: pre-wrap; overflow-wrap: anywhere; margin: .5rem 0; }
+  [data-comments] :global(time) { font: .8rem var(--sans); color: var(--muted); margin-left: .75rem; }
+</style>
