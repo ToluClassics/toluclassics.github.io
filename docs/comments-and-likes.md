@@ -64,3 +64,18 @@ another browser cannot change that like or approve comments. Check a second quic
 comment is rejected, script-like text is displayed literally, and dark/mobile
 layouts remain usable. Blocking the API must show an unavailable message; a failed
 submission must preserve the typed comment.
+
+## Live setup status
+
+The initial migration has been applied to `ldygngzgaztiigsdasby`. Public comment
+reads and like summaries have been verified through the live Data API. Do not
+rerun the initial SQL against this project.
+
+The database advisor flags RLS without policies and callable SECURITY DEFINER
+functions. These are intentional in this RPC-only design: direct table grants
+are revoked, read RPCs return only approved comments and aggregate counts, and
+write RPCs check `auth.uid()` and derive ownership server-side. Functions use an
+empty search path and explicit role grants. See the advisor explanations:
+https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy
+https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable
+https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable
