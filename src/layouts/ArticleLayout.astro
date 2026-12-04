@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
+import ArticleDiscussion from "../components/ArticleDiscussion.astro";
 import { render } from "astro:content";
 const { entry } = Astro.props;
 const { Content } = await render(entry);
@@ -32,5 +33,6 @@ const jsonLd = {
       </p>
     </header>
     <div class="article-body"><Content /></div>
+    <ArticleDiscussion slug={entry.id} />
   </article>
 </BaseLayout>

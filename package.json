@@ -6,15 +6,18 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "test:engagement": "node --test scripts/blog-engagement.test.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "latest",
     "@astrojs/sitemap": "latest",
+    "@supabase/supabase-js": "^2.120.0",
     "astro": "latest"
   },
   "devDependencies": {
     "@astrojs/check": "latest",
+    "@electric-sql/pglite": "^0.6.1",
     "typescript": "latest"
   }
 }
