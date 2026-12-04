@@ -1,7 +1,8 @@
 ---
 import type { Book } from "../data/books";
-interface Props { books: Book[] }
-const { books } = Astro.props;
+import { Image } from "astro:assets";
+interface Props { books: Book[]; compact?: boolean }
+const { books, compact = false } = Astro.props;
 ---
 <ol class="book-list">
   {books.map((book, index) => (
@@ -12,6 +13,13 @@ const { books } = Astro.props;
         <h3>{book.title}</h3>
         <p class="book-author">by {book.author}</p>
         {book.note && <p class="book-note">{book.note}</p>}
+        {book.photos?.length && (
+          <div class:list={["book-photos", { compact }]}>
+            {(compact ? book.photos.slice(0, 1) : book.photos).map((photo) => (
+              <Image src={photo.src} alt={photo.alt} width={640} format="webp" quality={80} loading="lazy" />
+            ))}
+          </div>
+        )}
       </article>
     </li>
   ))}
@@ -24,5 +32,9 @@ const { books } = Astro.props;
   .eyebrow { margin-top: 0; }
   .book-author { margin: .5rem 0 0; color: var(--muted); font: .95rem/1.6 var(--sans); }
   .book-note { margin: 1rem 0 0; max-width: 62ch; white-space: pre-line; overflow-wrap: anywhere; }
+  .book-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .book-photos img { display: block; width: 100%; height: auto; border-radius: .5rem; border: 1px solid var(--line); }
+  .book-photos.compact { grid-template-columns: 1fr; max-width: 18rem; }
+  @media (max-width: 520px) { .book-photos { grid-template-columns: 1fr; } }
   @media (max-width: 520px) { li { grid-template-columns: 1.5rem minmax(0, 1fr); gap: 1rem; } }
 </style>
