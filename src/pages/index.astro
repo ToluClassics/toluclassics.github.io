@@ -2,6 +2,8 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ArticleCard from "../components/ArticleCard.astro";
+import BookList from "../components/BookList.astro";
+import { books } from "../data/books";
 const writing = (await getCollection("writing", ({ data }) => !data.draft))
   .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
 ---
@@ -28,6 +30,17 @@ const writing = (await getCollection("writing", ({ data }) => !data.draft))
     </div>
     <div class="article-list">{writing.map((entry) => <ArticleCard entry={entry} />)}</div>
   </section>
+
+  {books.length > 0 && (
+    <section class="section" aria-labelledby="books-heading">
+      <div class="section-heading">
+        <p class="eyebrow">On my bookshelf</p>
+        <h2 id="books-heading">Recently read</h2>
+      </div>
+      <BookList books={books.slice(0, 3)} />
+      <p><a class="text-link" href="/books/">View all books →</a></p>
+    </section>
+  )}
 
   <section class="split-section">
     <div id="publications">
