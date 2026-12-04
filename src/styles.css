@@ -158,9 +158,17 @@ button { color: inherit; font: inherit; }
   border-collapse: collapse; font-family: var(--mono); font-size: .9rem;
 }
 .article-body th, .article-body td { padding: .75rem; border: 1px solid var(--line); text-align: left; }
-.publication-list article { border-top: 1px solid var(--line); padding: 2rem 0; }
-.publication-list h2 { max-width: 38ch; line-height: 1.2; }
-.publication-list h2 a { color: var(--ink); }
+.publication-list { max-width: 60rem; margin: 0 0 3rem; padding: 0; list-style: none; }
+.publication-list li {
+  display: grid;
+  grid-template-columns: 4ch minmax(0, 1fr);
+  gap: clamp(.75rem, 3vw, 2rem);
+  align-items: baseline;
+  padding: .7rem 0;
+  border-top: 1px solid var(--line);
+}
+.publication-year { font-size: .85rem; color: var(--muted); }
+.publication-list a { color: var(--ink); font-size: 1rem; line-height: 1.45; }
 .contact-links { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; padding: 0; list-style: none; }
 .topic-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(15rem,1fr)); gap: 1rem; }
 .topic-grid a { display: block; padding: 1.4rem; border: 1px solid var(--line); background: var(--paper-raised); font-family: var(--mono); font-weight: 700; }
