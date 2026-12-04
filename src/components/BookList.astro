@@ -34,9 +34,9 @@ const { books, compact = false } = Astro.props;
   .book-number { padding-top: .35rem; color: var(--accent); font: .85rem var(--mono); }
   h3 { margin: 0; color: var(--ink); font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.15; letter-spacing: -.025em; overflow-wrap: anywhere; }
   .eyebrow { margin-top: 0; }
-  .book-author { margin: .5rem 0 0; color: var(--muted); font: .95rem/1.6 var(--sans); }
+  .book-author { margin: .5rem 0 0; color: var(--muted); font: .95rem/1.6 var(--mono); }
   .book-note { margin: 1rem 0 0; max-width: 62ch; white-space: pre-line; overflow-wrap: anywhere; }
-  .book-photos { display: flex; flex-shrink: 0; gap: .75rem; }
+  .book-photos { display: flex; align-items: center; flex-shrink: 0; gap: .75rem; }
   .book-photos img { display: block; width: 100%; height: auto; border-radius: .5rem; border: 1px solid var(--line); }
   .book-photos img { width: 7rem; }
   @media (max-width: 520px) {

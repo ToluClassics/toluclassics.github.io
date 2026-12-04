@@ -3,10 +3,8 @@ import { SITE } from "../config";
 const pathname = Astro.url.pathname;
 const links = [
   { href: "/writing/", label: "Writing" },
-  { href: "/topics/", label: "Topics" },
   { href: "/research/", label: "Research" },
   { href: "/books/", label: "Books" },
-  { href: "/about/", label: "About" }
 ];
 ---
 <header class="site-header">
@@ -38,13 +36,11 @@ const links = [
 </div>
 <script>
   const root = document.documentElement;
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "dark" || savedTheme === "light") root.dataset.theme = savedTheme;
 
   document.querySelector(".theme-toggle")?.addEventListener("click", () => {
     const next = root.dataset.theme === "dark" ? "light" : "dark";
     root.dataset.theme = next;
-    localStorage.setItem("theme", next);
+    try { localStorage.setItem("theme", next); } catch {}
   });
 
   const panel = document.querySelector<HTMLElement>("#mobile-menu");

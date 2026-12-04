@@ -30,7 +30,7 @@ const key = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || ENGAGEMENT.publis
   .article-discussion { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); }
   h2 { margin: 0 0 1rem; }
   form { display: grid; gap: .65rem; margin-top: 2rem; }
-  label, button, .comment-note, [data-status] { font-family: var(--sans); font-size: .95rem; }
+  label, button, .comment-note, [data-status] { font-family: var(--mono); font-size: .95rem; }
   input, textarea { width: 100%; padding: .75rem; font: inherit; color: var(--ink); background: var(--paper-raised); border: 1px solid var(--line); border-radius: .35rem; }
   textarea { resize: vertical; }
   button { width: fit-content; padding: .6rem 1rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--paper-raised); cursor: pointer; }
@@ -40,5 +40,5 @@ const key = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || ENGAGEMENT.publis
   [data-comments] { padding-left: 0; list-style: none; }
   [data-comments] :global(li) { border-bottom: 1px solid var(--line); padding: 1rem 0; }
   [data-comments] :global(p) { white-space: pre-wrap; overflow-wrap: anywhere; margin: .5rem 0; }
-  [data-comments] :global(time) { font: .8rem var(--sans); color: var(--muted); margin-left: .75rem; }
+  [data-comments] :global(time) { font: .8rem var(--mono); color: var(--muted); margin-left: .75rem; }
 </style>
