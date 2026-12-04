@@ -33,6 +33,6 @@ const jsonLd = {
       </p>
     </header>
     <div class="article-body"><Content /></div>
-    <ArticleDiscussion slug={entry.id} />
+    {!entry.data.draft && <ArticleDiscussion slug={entry.id} />}
   </article>
 </BaseLayout>

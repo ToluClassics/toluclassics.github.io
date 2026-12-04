@@ -2,7 +2,7 @@
 import { getCollection } from "astro:content";
 import ArticleLayout from "../../layouts/ArticleLayout.astro";
 export async function getStaticPaths() {
-  const entries = await getCollection("writing", ({ data }) => !data.draft);
+  const entries = await getCollection("writing", ({ data }) => import.meta.env.DEV || !data.draft);
   return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 const { entry } = Astro.props;
