@@ -1,0 +1,47 @@
+---
+import type { Book } from "../data/books";
+import { Image } from "astro:assets";
+interface Props { books: Book[]; compact?: boolean }
+const { books, compact = false } = Astro.props;
+---
+<ol class="book-list">
+  {books.map((book, index) => (
+    <li>
+      <span class="book-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+      <article class:list={[{ "has-photos": Boolean(book.photos?.length) }]}>
+        <div class="book-details">
+        {book.readYear && <p class="eyebrow">Read in {book.readYear}</p>}
+        <h3>{book.title}</h3>
+        <p class="book-author">by {book.author}</p>
+        {book.note && <p class="book-note">{book.note}</p>}
+        </div>
+        {book.photos?.length && (
+          <div class:list={["book-photos", { compact }]}>
+            {(compact ? book.photos.slice(0, 1) : book.photos).map((photo) => (
+              <Image src={photo.src} alt={photo.alt} width={640} format="webp" quality={80} loading="lazy" />
+            ))}
+          </div>
+        )}
+      </article>
+    </li>
+  ))}
+</ol>
+<style>
+  .book-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 1rem; padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
+  article.has-photos { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .book-details { min-width: 0; }
+  .book-number { padding-top: .35rem; color: var(--accent); font: .85rem var(--mono); }
+  h3 { margin: 0; color: var(--ink); font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.15; letter-spacing: -.025em; overflow-wrap: anywhere; }
+  .eyebrow { margin-top: 0; }
+  .book-author { margin: .5rem 0 0; color: var(--muted); font: .95rem/1.6 var(--sans); }
+  .book-note { margin: 1rem 0 0; max-width: 62ch; white-space: pre-line; overflow-wrap: anywhere; }
+  .book-photos { display: flex; flex-shrink: 0; gap: .75rem; }
+  .book-photos img { display: block; width: 100%; height: auto; border-radius: .5rem; border: 1px solid var(--line); }
+  .book-photos img { width: 7rem; }
+  @media (max-width: 520px) {
+    li { grid-template-columns: 1.5rem minmax(0, 1fr); gap: .75rem; }
+    article.has-photos { align-items: flex-start; flex-direction: column; gap: 1rem; }
+    .book-photos img { width: 6rem; }
+  }
+</style>

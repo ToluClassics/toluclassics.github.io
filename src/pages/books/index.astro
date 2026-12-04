@@ -1,0 +1,21 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BookList from "../../components/BookList.astro";
+import { books } from "../../data/books";
+---
+<BaseLayout title="Books" description="Recent reads and reading notes from Odunayo Ogundepo.">
+  <header class="page-header">
+    <p class="eyebrow">On my bookshelf</p>
+    <h1>Books</h1>
+    <p>A selection of books I’ve read recently.</p>
+  </header>
+  <section class="books-section" aria-labelledby="recent-books-heading">
+    <h2 id="recent-books-heading">Recently read</h2>
+    {books.length ? <BookList books={books} /> : <p class="empty-shelf">Reading list coming soon.</p>}
+  </section>
+</BaseLayout>
+<style>
+  .books-section { padding-bottom: 5rem; max-width: 56rem; }
+  h2 { font-size: 1rem; font-family: var(--sans); margin: 0 0 1.5rem; }
+  .empty-shelf { border-block: 1px solid var(--line); padding: 2rem 0; color: var(--muted); }
+</style>

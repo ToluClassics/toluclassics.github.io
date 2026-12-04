@@ -34,7 +34,7 @@ const key = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || ENGAGEMENT.publis
   input, textarea { width: 100%; padding: .75rem; font: inherit; color: var(--ink); background: var(--paper-raised); border: 1px solid var(--line); border-radius: .35rem; }
   textarea { resize: vertical; }
   button { width: fit-content; padding: .6rem 1rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--paper-raised); cursor: pointer; }
-  button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+  button[aria-pressed="true"] { color: var(--paper); border-color: var(--ink); background: var(--ink); }
   button:disabled { opacity: .6; cursor: wait; }
   .comment-note, [data-status] { color: var(--muted); }
   [data-comments] { padding-left: 0; list-style: none; }
