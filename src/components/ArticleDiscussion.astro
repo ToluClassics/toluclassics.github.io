@@ -1,7 +1,8 @@
 ---
+import { ENGAGEMENT } from "../config";
 const { slug } = Astro.props;
-const url = import.meta.env.PUBLIC_SUPABASE_URL;
-const key = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const url = import.meta.env.PUBLIC_SUPABASE_URL || ENGAGEMENT.url;
+const key = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || ENGAGEMENT.publishableKey;
 ---
 {url && key && (
   <section class="article-discussion" data-discussion data-slug={slug} data-url={url} data-key={key} aria-labelledby="discussion-heading">

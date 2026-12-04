@@ -3,20 +3,24 @@
 Every writing article uses `ArticleDiscussion`. Supabase stores shared counts and
 comments. Readers do not enter credentials or need GitHub accounts: an anonymous
 session is created only when they comment or like. The browser keeps that session.
-The section stays hidden until the two public configuration variables are set.
+The public project URL and publishable key are configured in `src/config.ts`.
+Deployment variables can override these defaults. Neither value grants database
+administration access. Before deploying, complete the migration and anonymous
+sign-in steps below; otherwise the section shows its unavailable state.
 
 ## Activate
 
-1. Create a project on the Supabase Free plan (https://supabase.com).
+1. Open the configured [Supabase project](https://supabase.com/dashboard/project/ldygngzgaztiigsdasby).
 2. Run `supabase/migrations/202612040001_blog_engagement.sql` in its SQL editor.
 3. Under Authentication, enable **Anonymous Sign-Ins**. Keep the default auth
    rate limits. This implementation does not include a CAPTCHA widget; if you
    enable CAPTCHA, add its token to `signInAnonymously` before deploying.
 4. Copy the project URL and **publishable** key (the legacy public `anon` key
    also works). Never use a secret or `service_role` key in the website.
-5. Add GitHub repository Actions variables `PUBLIC_SUPABASE_URL` and
-   `PUBLIC_SUPABASE_PUBLISHABLE_KEY`. The Pages build reads these variables.
-   Locally, copy `.env.example` to `.env` and fill in the same public values.
+5. The supplied public connection values are already in `src/config.ts`, so no
+   GitHub variables are required. To override them, add Actions variables
+   `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Locally, copy
+   `.env.example` to `.env` and fill in both values to override the defaults.
 6. Run `npm run check` and `npm run build`, then deploy the branch through the
    existing GitHub Pages workflow.
 
