@@ -126,14 +126,20 @@ button { color: inherit; font: inherit; }
   font: 700 .76rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
 }
 .primary-link, .text-link, .back-link { font-family: var(--mono); font-weight: 700; }
-.section { padding: 5rem 0; border-top: 1px solid var(--line); }
-.section-heading { margin-bottom: 2.5rem; }
-.section-heading h2, .split-section h2 { font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.05; letter-spacing: -.035em; margin: .3rem 0; }
+.section { padding: clamp(1.75rem, 3vw, 2.75rem) 0; border-top: 1px solid var(--line); }
+.section-heading { margin-bottom: 1rem; }
+.section-heading .eyebrow { margin: 0 0 .4rem; }
+.section-heading h2 { font-size: clamp(1.4rem, 2.2vw, 1.8rem); line-height: 1.2; letter-spacing: -.025em; margin: 0; }
+.split-section h2 { font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.05; letter-spacing: -.035em; margin: .3rem 0; }
 .article-list { display: grid; gap: 1px; background: var(--line); border-block: 1px solid var(--line); }
 .article-card { background: var(--paper); padding: 2.2rem 0; }
 .article-card h2 { margin: .3rem 0 .7rem; font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.1; letter-spacing: -.025em; }
 .article-card h2 a { color: var(--ink); text-decoration: none; }
 .article-card > p:not(.eyebrow,.meta) { max-width: 65ch; color: var(--muted); }
+.section .article-card { display: grid; gap: .35rem; padding: 1rem 0; }
+.section .article-card p { margin: 0; }
+.section .article-card h2 { margin: 0; font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.3; }
+.section .article-card > p:not(.eyebrow,.meta) { max-width: 80ch; font-size: .95rem; line-height: 1.5; }
 .split-section { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; padding: 5rem 0; border-top: 1px solid var(--line); }
 .page-header { padding: clamp(4rem, 8vw, 7rem) 0 4rem; max-width: 60rem; }
 .page-header h1 { font-size: clamp(3.5rem, 8vw, 6rem); }
