@@ -151,6 +151,8 @@ button { color: inherit; font: inherit; }
 .article-body h2 { font-size: 2rem; line-height: 1.15; margin: 3.5rem 0 1rem; letter-spacing: -.02em; }
 .article-body h3 { margin-top: 2.5rem; }
 .article-body img { display: block; max-width: 100%; border-radius: .7rem; border: 1px solid var(--line); }
+.article-body .katex:has(> math[display="block"]) { display: block; overflow-x: auto; }
+.article-body math[display="block"] { min-width: max-content; }
 .article-body pre {
   max-width: 100%; overflow-x: auto;
   background: var(--code) !important; color: var(--code-text); padding: 1.25rem; border-radius: .7rem; font-size: .88rem;
