@@ -1,5 +1,5 @@
 ---
-title: "Deletion Tuning"
+title: "Paper Reproduction: The Surprising Effectiveness of Deleting Weights in LLM Post-Training"
 description: "How deletion tuning learns which pretrained weights to keep, and why a binary mask is tricky to train with gradient descent."
 publishedAt: 2026-12-04
 draft: true
@@ -7,15 +7,13 @@ topics: ["Transformers"]
 readingMinutes: 12
 ---
 
-https://arxiv.org/abs/2611.10866
+Can a language model learn a new task just by deleting some of its existing weights? [This paper](https://arxiv.org/abs/2611.10866) shows that it can. Instead of using full fine-tuning or a parameter-efficient method like [LoRA](https://arxiv.org/abs/2106.09685), the authors learn a binary mask that sets a small fraction of the model’s weights to zero. Every weight they keep stays at its pretrained value. Surprisingly, this works for both supervised fine-tuning (SFT) and reinforcement learning (RL).
 
-Pruning is a technique for improving the efficiency of a trained model by removing low-impact or redundant weights. For a neural network, this can mean setting some weights to zero or, in some cases, removing entire layers of a model. There are [different techniques for pruning a neural network](https://arxiv.org/html/2611.10866v1#S2) and I recently came across this paper titled "[The Surprising Effectiveness of Deleting Weights in LLM Post-Training](https://arxiv.org/abs/2611.10866)" that was making the rounds online.
+What caught my attention was how much the model could learn from such a small change. In this post, I’ll work through how the model learns which weights to delete and try to reproduce the paper’s results.
 
-The central thesis of the paper is that, when adapting a pretrained model or doing post training, instead of full finetuning or using Parameter efficient techniques like [LoRA](https://arxiv.org/abs/2106.09685), we can optimize an LLM for a particular task by learning which of its weights to delete. [Their method](https://arxiv.org/html/2611.10866v1#S4) learns which weights in the gate projections to set to zero, while keeping the remaining weights at their pretrained values. Interestingly, in their reinforcement learning experiments, they find that deleting weights leads to [less catastrophic forgetting](https://arxiv.org/html/2611.10866v1#S5.SS4) compared to the other finetuning methods they tested.
+Many [pruning methods](https://arxiv.org/html/2611.10866v1#S2) aim to make inference cheaper. One example is [MaskLLM](https://arxiv.org/abs/2409.17481), which learns to zero out two weights in every group of four, a pattern that compatible hardware can exploit to speed up inference. Deletion tuning borrows the idea of learning a mask over frozen weights but lets the task determine how many to delete.
 
-Despite the pruning framing, the focus of this paper is not model efficiency. The learned masks delete fewer than 0.05% of the model's weights, which is far too few to make the model meaningfully smaller or faster. The real goal is adaptation: teaching the model a new task while forgetting as little as possible of what it already knew. This is also not the first work to learn masks over frozen LLM weights. It builds on [MaskLLM](https://arxiv.org/abs/2409.17481), which learns masks over frozen weights to produce 2:4 sparsity, where 2 out of every 4 weights are zeroed. MaskLLM's goal was efficiency: deleting 50% of the weights in a hardware-friendly pattern to speed up inference. Deletion Tuning borrows several of MaskLLM's ideas but drops the fixed sparsity pattern, letting the model learn how many weights to delete, and that number turns out to be tiny.
-
-In this blog post, I am going to try to breakdown what the problem is and a step by step instruction on how to understand the solution from first principles.
+[The authors apply the mask to the gate projections](https://arxiv.org/html/2611.10866v1#S4) and end up deleting fewer than 0.05% of the model’s weights. That’s too few to make the model meaningfully smaller. One result that stood out to me was how much of its prior learning the model retained. In the RL experiments, the authors report [less catastrophic forgetting](https://arxiv.org/html/2611.10866v1#S5.SS4) than with the other fine-tuning methods they tested.
 
 ## What exactly are we trying to learn
 
