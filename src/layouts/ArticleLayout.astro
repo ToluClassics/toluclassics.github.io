@@ -1,9 +1,12 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
 import ArticleDiscussion from "../components/ArticleDiscussion.astro";
+import Notebook from "../components/Notebook.astro";
 import { render } from "astro:content";
 const { entry } = Astro.props;
 const { Content } = await render(entry);
+const notebooks = import.meta.glob<string>("../notebooks/*.ipynb", { query: "?raw", import: "default" });
+const loadNotebook = notebooks[`../notebooks/${entry.id}.ipynb`];
 const published = entry.data.publishedAt;
 const updated = entry.data.updatedAt;
 const dateFormat = { dateStyle: "long", timeZone: "UTC" } as const;
@@ -32,7 +35,10 @@ const jsonLd = {
         <> · {entry.data.readingMinutes} min read</>
       </p>
     </header>
-    <div class="article-body"><Content /></div>
+    <div class="article-body">
+      <Content />
+      {loadNotebook && <Notebook source={await loadNotebook()} filename={`${entry.id}.ipynb`} />}
+    </div>
     {!entry.data.draft && <ArticleDiscussion slug={entry.id} />}
   </article>
 </BaseLayout>
