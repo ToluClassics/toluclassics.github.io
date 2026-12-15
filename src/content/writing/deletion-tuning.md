@@ -7,19 +7,21 @@ topics: ["Transformers"]
 readingMinutes: 12
 ---
 
-Can a language model learn a new task just by deleting some of its existing weights? [This paper](https://arxiv.org/abs/2611.10866) shows that it can. Instead of using full fine-tuning or a parameter-efficient method like [LoRA](https://arxiv.org/abs/2106.09685), the authors learn a binary mask that sets a small fraction of the model’s weights to zero. Every weight they keep stays at its pretrained value. Surprisingly, this works for both supervised fine-tuning (SFT) and reinforcement learning (RL).
+Typically, when you want to fine-tune a language model for a particular task, you either do full fine-tuning or use a parameter-efficient fine-tuning technique like [LoRA](https://arxiv.org/abs/2106.09685). In some instances, you might also choose to train specific layers of the model while keeping the rest frozen.
 
-What caught my attention was how much the model could learn from such a small change. In this post, I’ll work through how the model learns which weights to delete and try to reproduce the paper’s results.
+However, I recently came across [this paper](https://arxiv.org/abs/2611.10866) that shows that simply setting a small subset of a pretrained model’s weights to zero, while keeping the rest frozen, is surprisingly effective for adapting the model to new tasks.
 
-Many [pruning methods](https://arxiv.org/html/2611.10866v1#S2) aim to make inference cheaper. One example is [MaskLLM](https://arxiv.org/abs/2409.17481), which learns to zero out two weights in every group of four, a pattern that compatible hardware can exploit to speed up inference. Deletion tuning borrows the idea of learning a mask over frozen weights but lets the task determine how many to delete.
+What I found particularly interesting was how few weights they needed to delete to achieve this. By zeroing fewer than **0.05% of the model’s weights**, the authors were able to match the performance of full fine-tuning at scale across reinforcement learning (RL), supervised fine-tuning (SFT), and on-policy distillation.
 
-[The authors apply the mask to the gate projections](https://arxiv.org/html/2611.10866v1#S4) and end up deleting fewer than 0.05% of the model’s weights. That’s too few to make the model meaningfully smaller. One result that stood out to me was how much of its prior learning the model retained. In the RL experiments, the authors report [less catastrophic forgetting](https://arxiv.org/html/2611.10866v1#S5.SS4) than with the other fine-tuning methods they tested.
+The resulting models also generalize surprisingly well to held-out benchmarks and exhibit [less catastrophic forgetting](https://arxiv.org/html/2611.10866v1#S5.SS4) in the authors’ reinforcement learning experiments. For context, on Llama 8B, the authors report [83.55% accuracy on GSM8K](https://arxiv.org/html/2611.10866v1#S5.T1) compared to 83.24% with full fine-tuning. The learned mask takes up just 8.4 MB compared to roughly 30 GB for the fully fine-tuned checkpoint.
 
-## What exactly are we trying to learn
+While the idea is conceptually simple, there are quite a few low-level implementation details that aren’t immediately obvious from reading the abstract. For instance, how exactly do we learn which weights to delete? How do we use gradient descent to learn a binary mask? And how do we initialize this mask in the first place?
 
-Let's ignore all the nitty gritty details of the paper's implementation and first try to establish a first principles understanding of the problem.
+In this blog post, I’ll try to break down how deletion tuning works from first principles, walk through some of these implementation details, and attempt to reproduce the results from the paper.
 
-Suppose we have a pre-trained linear layer with a weight matrix $W$ that maps an input $x$ to an output $y$, so $y = Wx$.
+## What exactly are we trying to learn?
+
+Let’s start with a single pretrained linear layer. Its weight matrix $W$ maps an input $x$ to an output $y$, so $y = Wx$.
 
 What deletion tuning ultimately learns is which weights to keep and which to set to zero. At inference time, we represent these choices as a binary mask $M$. Multiplying $W$ element wise with $M$, written as $W \odot M$, keeps each weight at its original value if the corresponding mask value is 1, or sets it to zero if the mask value is 0.
 
