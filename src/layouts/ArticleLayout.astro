@@ -36,6 +36,16 @@ const jsonLd = {
       ) : (
         <p class="dek">{description}</p>
       )}
+      {entry.data.notebook && (
+        <p class="notebook-links">
+          <strong>Implementation notebook</strong>
+          <span>
+            <a href={`https://colab.research.google.com/github/ToluClassics/toluclassics.github.io/blob/master/src/notebooks/${entry.id}.ipynb`}>Open in Colab</a>
+            {" · "}
+            <a href={`/notebooks/${entry.id}.ipynb`} download>Download .ipynb</a>
+          </span>
+        </p>
+      )}
       <p class="meta">
         <time datetime={published.toISOString()}>{published.toLocaleDateString("en-CA", dateFormat)}</time>
         {updated && <> · Updated <time datetime={updated.toISOString()}>{updated.toLocaleDateString("en-CA", dateFormat)}</time></>}

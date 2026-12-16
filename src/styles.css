@@ -150,6 +150,7 @@ button { color: inherit; font: inherit; }
 .article-summary { color: var(--muted); font-size: .9375rem; line-height: 1.6; }
 .article-summary p { margin: 0 0 .75rem; }
 .article-summary strong { color: var(--ink); }
+.notebook-links { display: flex; flex-wrap: wrap; gap: .125rem 1rem; font-size: .9375rem; }
 .article-body { overflow-wrap: break-word; }
 .article-body h2 { font-size: 2rem; line-height: 1.15; margin: 3.5rem 0 1rem; letter-spacing: -.02em; }
 .article-body h3 { margin-top: 2.5rem; }
