@@ -7,19 +7,15 @@ topics: ["Transformers"]
 readingMinutes: 20
 ---
 
-Typically, when you want to fine-tune a language model for a particular task, you either do full fine-tuning or use a parameter-efficient fine-tuning technique like [LoRA](https://arxiv.org/abs/2106.09685). In some instances, you might also choose to train specific layers of the model while keeping the rest frozen.
+Usually when finetuning a model, you either do full fine-tuning or use a parameter-efficient fine-tuning technique like LoRA and in some instances, you might also choose to train specific layers of the model while keeping the rest frozen. I recently came across [this paper](https://arxiv.org/abs/2611.10866) that shows that simply setting a small subset of a pretrained model’s weights to zero, while keeping the rest frozen, is surprisingly effective for adapting model to new tasks.
 
-However, I recently came across [this paper](https://arxiv.org/abs/2611.10866) that shows that simply setting a small subset of a pretrained model’s weights to zero, while keeping the rest frozen, is surprisingly effective for adapting the model to new tasks.
+What I found particularly interesting was how few weights they needed to delete to achieve this. By zeroing fewer than **0.05% of the model’s weights**, the authors were able to match the performance of full fine-tuning at scale across reinforcement learning (RL), supervised fine-tuning (SFT), and on-policy distillation. The resulting models also generalize surprisingly well to held-out benchmarks and exhibit [less catastrophic forgetting](https://arxiv.org/html/2611.10866v1#S5.SS4) in their reinforcement learning experiments. For context, on Llama 8B, the authors report [83.55% accuracy on GSM8K](https://arxiv.org/html/2611.10866v1#S5.T1) compared to 83.24% with full fine-tuning. The learned mask takes up just 8.4 MB compared to roughly 30 GB for the fully fine-tuned checkpoint.
 
-What I found particularly interesting was how few weights they needed to delete to achieve this. By zeroing fewer than **0.05% of the model’s weights**, the authors were able to match the performance of full fine-tuning at scale across reinforcement learning (RL), supervised fine-tuning (SFT), and on-policy distillation.
-
-The resulting models also generalize surprisingly well to held-out benchmarks and exhibit [less catastrophic forgetting](https://arxiv.org/html/2611.10866v1#S5.SS4) in the authors’ reinforcement learning experiments. For context, on Llama 8B, the authors report [83.55% accuracy on GSM8K](https://arxiv.org/html/2611.10866v1#S5.T1) compared to 83.24% with full fine-tuning. The learned mask takes up just 8.4 MB compared to roughly 30 GB for the fully fine-tuned checkpoint.
-
-While the idea is conceptually simple, there are quite a few low-level implementation details that aren’t immediately obvious from reading the abstract. For instance, how exactly do we learn which weights to delete? How do we use gradient descent to learn a binary mask? And how do we initialize this mask in the first place?
+While the idea is conceptually simple, there are quite a few low-level implementation details that aren’t immediately obvious from reading the abstract. For instance, how exactly do we learn which weights to delete? How do we use gradient descent to learn a binary mask? And how do we initialize this mask?
 
 In this blog post, I’ll try to break down how deletion tuning works from first principles, walk through some of these implementation details, and attempt to reproduce the results from the paper.
 
-[Jump to the PyTorch notebook](#notebook)
+[Jump to the end to end implementation notebook](#notebook)
 
 ## What exactly are we trying to learn?
 
@@ -142,9 +138,11 @@ y = layer(X)
 
 Now that we have a sense of how the method works, the next question is how to initialize $G$. As with any neural network, initialization matters. Ideally, we want to initialize $G$ based on how important each weight is, so that the least important weights start out deleted and the most important ones start out kept.
 
+A natural first idea is to measure importance by the magnitude of each weight, $|W_{ij}|$. The problem is that this ignores the inputs to the layer. A weight with a small magnitude can still matter a lot if it multiplies an input feature that is consistently large, so magnitude alone could lead us to delete a weight the model relies on. 
+
 ![In a three-input neuron, magnitude pruning deletes the small weight on the largest input. Wanda keeps it and deletes a weight with a smaller contribution.](../../assets/deletion-tuning/weight-importance.png)
 
-A natural first idea is to measure importance by the magnitude of each weight, $|W_{ij}|$. The problem is that this ignores the inputs to the layer. A weight with a small magnitude can still matter a lot if it multiplies an input feature that is consistently large, so magnitude alone could lead us to delete a weight the model relies on. Instead, we want an importance score that depends on both the weight matrix $W$ and the input activations $x$. This is the idea behind [Wanda](https://arxiv.org/abs/2306.11695), the pruning score the paper uses to initialize $G$.
+Instead, we want an importance score that depends on both the weight matrix $W$ and the input activations $x$. This is the idea behind [Wanda](https://arxiv.org/abs/2306.11695), the pruning score the paper uses to initialize $G$.
 
 ![Matrices compare pruning by weight magnitude with Wanda, which scales each weight by the norm of its input feature before ranking it.](../../assets/deletion-tuning/wanda-pruning.png)
 
