@@ -4,8 +4,8 @@ description: |-
   The authors show that setting fewer than 0.05% of a pretrained LLM’s weights to zero, while leaving the rest untouched, can match full fine-tuning in their experiments on reinforcement learning, supervised fine-tuning, and on-policy distillation.
 
   In this post, I work through deletion tuning from first principles, starting with how the model learns which weights to delete and other low-level details from the paper.
-publishedAt: 2026-12-04
-draft: true
+publishedAt: 2026-12-16
+draft: false
 notebook: true
 topics: ["Transformers"]
 readingMinutes: 20
@@ -199,7 +199,7 @@ Scale matters here too. With $\alpha = 10^3$ at the start of training, a score o
 
 We've seen how to learn a binary mask, initialize the pruning tensor $G$ and gradually sharpen the mask during training. Let's recap how these steps fit together when we fine-tune Qwen3.5-0.8B on GSM8K. You can find the end-to-end training code in the notebook.
 
-<p id="notebook"><strong><a href="https://colab.research.google.com/github/ToluClassics/toluclassics.github.io/blob/codex/deletion-tuning-draft/src/notebooks/deletion-tuning.ipynb">Open in Colab</a> · <a href="/notebooks/deletion-tuning.ipynb" download>Download notebook</a></strong></p>
+<p id="notebook"><strong><a href="https://colab.research.google.com/github/ToluClassics/toluclassics.github.io/blob/master/src/notebooks/deletion-tuning.ipynb">Open in Colab</a> · <a href="/notebooks/deletion-tuning.ipynb" download>Download notebook</a></strong></p>
 
 **1. Freeze the pretrained model**
 
