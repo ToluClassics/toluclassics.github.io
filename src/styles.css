@@ -147,6 +147,9 @@ button { color: inherit; font: inherit; }
 .article-header { padding: 2rem 0 1.5rem; }
 .article-header h1 { font: 700 clamp(1.85rem, 4vw, 2.5rem)/1.15 var(--mono); letter-spacing: -.04em; }
 .article .dek { font-size: clamp(1.05rem, 2vw, 1.25rem); }
+.article-summary { color: var(--muted); font-size: .9375rem; line-height: 1.6; }
+.article-summary p { margin: 0 0 .75rem; }
+.article-summary strong { color: var(--ink); }
 .article-body { overflow-wrap: break-word; }
 .article-body h2 { font-size: 2rem; line-height: 1.15; margin: 3.5rem 0 1rem; letter-spacing: -.02em; }
 .article-body h3 { margin-top: 2.5rem; }

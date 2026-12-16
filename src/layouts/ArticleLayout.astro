@@ -4,6 +4,8 @@ import ArticleDiscussion from "../components/ArticleDiscussion.astro";
 import { render } from "astro:content";
 const { entry } = Astro.props;
 const { Content } = await render(entry);
+const paragraphs: string[] = entry.data.description.split(/\n\s*\n/);
+const description = paragraphs.join(" ");
 const published = entry.data.publishedAt;
 const updated = entry.data.updatedAt;
 const dateFormat = { dateStyle: "long", timeZone: "UTC" } as const;
@@ -11,21 +13,29 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline: entry.data.title,
-  description: entry.data.description,
+  description,
   datePublished: published.toISOString(),
   dateModified: (updated ?? published).toISOString(),
   author: { "@type": "Person", name: "Odunayo Ogundepo" },
   mainEntityOfPage: `https://toluclassics.github.io/writing/${entry.id}/`
 };
 ---
-<BaseLayout title={entry.data.title} description={entry.data.description} canonical={`/writing/${entry.id}/`} type="article">
+<BaseLayout title={entry.data.title} description={description} canonical={`/writing/${entry.id}/`} type="article">
   <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <article class="article">
     <a class="back-link" href="/writing/">← All writing</a>
     <header class="article-header">
       <p class="eyebrow">{entry.data.topics.join(" · ")}</p>
       <h1>{entry.data.title}</h1>
-      <p class="dek">{entry.data.description}</p>
+      {paragraphs.length > 1 ? (
+        <div class="article-summary">
+          {paragraphs.map((paragraph, index) => (
+            <p>{index === 0 && <strong>Summary: </strong>}{paragraph}</p>
+          ))}
+        </div>
+      ) : (
+        <p class="dek">{description}</p>
+      )}
       <p class="meta">
         <time datetime={published.toISOString()}>{published.toLocaleDateString("en-CA", dateFormat)}</time>
         {updated && <> · Updated <time datetime={updated.toISOString()}>{updated.toLocaleDateString("en-CA", dateFormat)}</time></>}

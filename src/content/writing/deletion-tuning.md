@@ -1,6 +1,9 @@
 ---
 title: "Paper Reproduction: The Surprising Effectiveness of Deleting Weights in LLM Post-Training"
-description: "The authors show that setting fewer than 0.05% of a pretrained LLM’s weights to zero, while leaving the rest untouched, can match full fine-tuning in their experiments on reinforcement learning, supervised fine-tuning, and on-policy distillation. In this post, I work through deletion tuning from first principles, starting with how the model learns which weights to delete and other low-level details from the paper."
+description: |-
+  The authors show that setting fewer than 0.05% of a pretrained LLM’s weights to zero, while leaving the rest untouched, can match full fine-tuning in their experiments on reinforcement learning, supervised fine-tuning, and on-policy distillation.
+
+  In this post, I work through deletion tuning from first principles, starting with how the model learns which weights to delete and other low-level details from the paper.
 publishedAt: 2026-12-04
 draft: true
 notebook: true
