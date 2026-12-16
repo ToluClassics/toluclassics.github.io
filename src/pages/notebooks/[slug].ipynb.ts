@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 export async function getStaticPaths() {
   const entries = await getCollection("writing", ({ data }) =>
-    Boolean(data.notebookBranch) && (import.meta.env.DEV || !data.draft)
+    data.notebook && (import.meta.env.DEV || !data.draft)
   );
   return entries.map(({ id }) => ({ params: { slug: id } }));
 }

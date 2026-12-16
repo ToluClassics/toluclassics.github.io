@@ -3,7 +3,7 @@ title: "Paper Reproduction: The Surprising Effectiveness of Deleting Weights in 
 description: "The authors show that setting fewer than 0.05% of a pretrained LLM’s weights to zero, while leaving the rest untouched, can match full fine-tuning in their experiments on reinforcement learning, supervised fine-tuning, and on-policy distillation. In this post, I work through deletion tuning from first principles, starting with how the model learns which weights to delete and other low-level details from the paper."
 publishedAt: 2026-12-04
 draft: true
-notebookBranch: "codex/deletion-tuning-draft"
+notebook: true
 topics: ["Transformers"]
 readingMinutes: 20
 ---
@@ -191,3 +191,63 @@ $$
 
 High-importance weights get positive scores, so they start out kept, and low-importance weights get negative scores, so they start out deleted. The means sit three standard deviations from zero, so almost every score lands on the intended side of the boundary. A few don't: about 0.135% of the high-importance scores fall below zero by chance. Because there are so many more high-importance weights than low-importance ones, this tail outweighs the $\eta$ fraction, and about 0.18% of the gate weights are deleted at initialization.
 Scale matters here too. With $\alpha = 10^3$ at the start of training, a score of $\pm 0.03$ becomes $\alpha g = \pm 30$ inside the sigmoid. That puts the initial soft mask almost exactly at 0 or 1, so the model starts training from a mask that already matches the binary mask it would deploy. The method is also not very sensitive to $\eta$. Changing it by a factor of 4 moved accuracy by at most 0.8 points on Llama 8B and 1.7 points on Qwen 7B.
+
+## Putting it all together
+
+We've seen how to learn a binary mask, initialize the pruning tensor $G$ and gradually sharpen the mask during training. Let's recap how these steps fit together when we fine-tune Qwen3.5-0.8B on GSM8K. You can find the end-to-end training code in the notebook.
+
+<p id="notebook"><strong><a href="https://colab.research.google.com/github/ToluClassics/toluclassics.github.io/blob/codex/deletion-tuning-draft/src/notebooks/deletion-tuning.ipynb">Open in Colab</a> · <a href="/notebooks/deletion-tuning.ipynb" download>Download notebook</a></strong></p>
+
+**1. Freeze the pretrained model**
+
+We'll start by freezing all the pretrained parameters of the model using `model.requires_grad_(False)`. Following the paper, we'll restrict deletion tuning to the `gate_proj` layers in the MLP blocks of the transformer. One ablation I'd be interested in trying is extending deletion tuning to other layers of the transformer.
+
+For Qwen3.5-0.8B, each `gate_proj` has a weight matrix of shape $(3584, 1024)$. Across 24 transformer blocks, this means we'll be optimizing approximately 88 million scores.
+
+**2. Collect the input activations**
+
+We'll register a forward hook on each of the `gate_proj` layers and run 100 examples from our training dataset through the model. For each layer, we'll maintain a running sum of the squared input activations across all tokens and take the square root at the end to obtain the L2 norm of each input feature.
+
+**3. Initialize the pruning tensors**
+
+Using the input activations collected in the previous step, we'll compute the Wanda score for each weight.
+
+$$
+S_{ij} = |W_{ij}| \cdot \lVert X_j \rVert_2
+$$
+
+We'll then identify the $1/2048$ fraction of weights with the lowest Wanda scores in each layer and initialize their corresponding entries in $G$ by sampling from $\mathcal{N}(-0.03, 0.01^2)$. The remaining entries are sampled from $\mathcal{N}(0.03, 0.01^2)$.
+
+Recall that we estimated earlier that approximately 0.18% of the gate weights would be deleted at initialization. Here's what we get when we run this on Qwen3.5-0.8B.
+
+```text
+161,701 of 88,080,384 gate weights masked (0.1836%)
+Fraction of the full model masked: 0.0215%
+```
+
+**4. Replace the linear layers**
+
+We'll replace each `gate_proj` layer with our `DeletionLinear` implementation, passing in the original pretrained layer and the corresponding pruning tensor $G$ we initialized in the previous step. At this point, the only trainable parameters in our model should be the pruning tensors.
+
+**5. Train the model**
+
+We'll optimize the cross-entropy loss on the assistant's responses along with an additional regularization term that discourages the model from deleting weights with large magnitudes.
+
+$$
+\mathcal{L} =
+\mathcal{L}_{\text{SFT}}
+-\lambda\sum_{l=1}^{L}
+\left\|W_l\odot\sigma(\alpha G_l)\right\|_F^2
+$$
+
+We'll set $\lambda=10^{-5}$ and linearly increase $\alpha$ from $10^3$ to $10^4$ over the course of training using a Hugging Face `TrainerCallback`.
+
+**6. Apply the learned binary mask**
+
+Once training is complete, we'll obtain our binary masks by thresholding the learned pruning tensors at zero.
+
+$$
+W_{\text{new}} = W \odot \mathbb{1}[G>0]
+$$
+
+We can now replace each `DeletionLinear` layer with a standard `nn.Linear` layer containing the newly masked weights and save the model using `save_pretrained()`.
