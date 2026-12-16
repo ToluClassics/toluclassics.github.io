@@ -147,10 +147,15 @@ button { color: inherit; font: inherit; }
 .article-header { padding: 2rem 0 1.5rem; }
 .article-header h1 { font: 700 clamp(1.85rem, 4vw, 2.5rem)/1.15 var(--mono); letter-spacing: -.04em; }
 .article .dek { font-size: clamp(1.05rem, 2vw, 1.25rem); }
+.article-summary { color: var(--muted); font-size: .9375rem; line-height: 1.6; }
+.article-summary p { margin: 0 0 .75rem; }
+.article-summary strong { color: var(--ink); }
 .article-body { overflow-wrap: break-word; }
 .article-body h2 { font-size: 2rem; line-height: 1.15; margin: 3.5rem 0 1rem; letter-spacing: -.02em; }
 .article-body h3 { margin-top: 2.5rem; }
 .article-body img { display: block; max-width: 100%; border-radius: .7rem; border: 1px solid var(--line); }
+.article-body .katex:has(> math[display="block"]) { display: block; overflow-x: auto; }
+.article-body math[display="block"] { min-width: max-content; }
 .article-body pre {
   max-width: 100%; overflow-x: auto;
   background: var(--code) !important; color: var(--code-text); padding: 1.25rem; border-radius: .7rem; font-size: .88rem;

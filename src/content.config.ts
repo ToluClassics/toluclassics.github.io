@@ -10,6 +10,7 @@ const writing = defineCollection({
     publishedAt: z.coerce.date(),
     updatedAt: z.coerce.date().optional(),
     draft: z.boolean().default(true),
+    notebook: z.boolean().default(false),
     topics: z.array(z.string()),
     featured: z.boolean().default(false),
     readingMinutes: z.number().int().positive()

@@ -10,10 +10,13 @@
     "test:engagement": "node --test scripts/blog-engagement.test.mjs"
   },
   "dependencies": {
+    "@astrojs/markdown-remark": "^7.2.1",
     "@astrojs/rss": "latest",
     "@astrojs/sitemap": "latest",
     "@supabase/supabase-js": "2.120.0",
-    "astro": "latest"
+    "astro": "latest",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
   },
   "devDependencies": {
     "@astrojs/check": "latest",
