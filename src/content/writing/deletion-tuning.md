@@ -11,7 +11,7 @@ topics: ["Transformers"]
 readingMinutes: 20
 ---
 
-Usually when finetuning a model, you either do full fine-tuning or use a parameter-efficient fine-tuning technique like LoRA and in some instances, you might also choose to train specific layers of the model while keeping the rest frozen. I recently came across [this paper](https://arxiv.org/abs/2611.10866) that shows that simply setting a small subset of a pretrained model’s weights to zero, while keeping the rest frozen, is surprisingly effective for adapting model to new tasks.
+Usually when training a language model, you either do full finetuning or use a parameter-efficient technique like LoRA to update the model weights. I recently came across [this paper](https://arxiv.org/abs/2611.10866) that shows that simply setting a small subset of a pretrained model’s weights to zero, while keeping the rest frozen, is surprisingly effective for adapting model to new tasks.
 
 What I found particularly interesting was how few weights they needed to delete to achieve this. By zeroing fewer than **0.05% of the model’s weights**, the authors were able to match the performance of full fine-tuning at scale across reinforcement learning (RL), supervised fine-tuning (SFT), and on-policy distillation. The resulting models also generalize surprisingly well to held-out benchmarks and exhibit [less catastrophic forgetting](https://arxiv.org/html/2611.10866v1#S5.SS4) in their reinforcement learning experiments. For context, on Llama 8B, the authors report [83.55% accuracy on GSM8K](https://arxiv.org/html/2611.10866v1#S5.T1) compared to 83.24% with full fine-tuning. The learned mask takes up just 8.4 MB compared to roughly 30 GB for the fully fine-tuned checkpoint.
 
