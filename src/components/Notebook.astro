@@ -1,6 +1,8 @@
 ---
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import { Code } from "astro:components";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 
 interface Props {
   source: string;
@@ -16,7 +18,10 @@ interface Cell {
 
 const { source, filename } = Astro.props;
 const { cells }: { cells: Cell[] } = JSON.parse(source);
-const markdown = await createMarkdownProcessor();
+const markdown = await createMarkdownProcessor({
+  remarkPlugins: [remarkMath],
+  rehypePlugins: [[rehypeKatex, { output: "mathml" }]]
+});
 const [intro, ...body] = cells;
 const header = await markdown.render(intro.source.join(""));
 const downloadUrl = `data:application/x-ipynb+json;charset=utf-8,${encodeURIComponent(source)}`;
