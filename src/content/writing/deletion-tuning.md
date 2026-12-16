@@ -3,6 +3,7 @@ title: "Paper Reproduction: The Surprising Effectiveness of Deleting Weights in 
 description: "The authors show that setting fewer than 0.05% of a pretrained LLM’s weights to zero, while leaving the rest untouched, can match full fine-tuning in their experiments on reinforcement learning, supervised fine-tuning, and on-policy distillation. In this post, I work through deletion tuning from first principles, starting with how the model learns which weights to delete and other low-level details from the paper."
 publishedAt: 2026-12-04
 draft: true
+notebookBranch: "codex/deletion-tuning-draft"
 topics: ["Transformers"]
 readingMinutes: 20
 ---
@@ -14,8 +15,6 @@ What I found particularly interesting was how few weights they needed to delete 
 While the idea is conceptually simple, there are quite a few low-level implementation details that aren’t immediately obvious from reading the abstract. For instance, how exactly do we learn which weights to delete? How do we use gradient descent to learn a binary mask? And how do we initialize this mask?
 
 In this blog post, I’ll try to break down how deletion tuning works from first principles, walk through some of these implementation details, and attempt to reproduce the results from the paper.
-
-[Jump to the end to end implementation notebook](#notebook)
 
 ## What exactly are we trying to learn?
 
